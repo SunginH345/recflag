@@ -1,0 +1,49 @@
+{
+ "note": "San Francisco 311 (Socrata vw6y-z8j6). district = analysis_neighborhood; type = service_name + service_subtype; staff links from status_notes.",
+ "source": "read_csv('{data}/sf/*.csv', header=true, all_varchar=true, union_by_name=true, ignore_errors=true)",
+ "where": null,
+ "columns": {
+  "uid": "service_request_id",
+  "day": "try_cast(substr(requested_datetime,1,10) as date)",
+  "district": "analysis_neighborhood",
+  "field": "service_name||' / '||coalesce(service_subtype,'')",
+  "lat": "try_cast(lat as double)",
+  "lon": "try_cast(long as double)",
+  "staff_dup": "(status_notes ilike '%duplicate%')::int",
+  "staff_parent": "regexp_extract(status_notes, 'previously reported as ([0-9]+)', 1)"
+ },
+ "lat0": 37.77,
+ "coord_box": [
+  36.27,
+  39.27,
+  -180,
+  180
+ ],
+ "region_key": {
+  "upper": true,
+  "null_values": [
+   "",
+   "UNSPECIFIED",
+   "N/A",
+   "NA",
+   "NONE",
+   "NULL",
+   "0"
+  ],
+  "drop_replacement_char": true,
+  "rename_csv": null,
+  "min_rows": 0
+ },
+ "flags": {
+  "radius": 25,
+  "extra_radii": [
+   0
+  ],
+  "field_condition": true,
+  "min_chars": 30,
+  "src_month_min_rows": 100,
+  "src_month_share": 0.3,
+  "gap_ratio": 0.2,
+  "gap_halfwindow": 14
+ }
+}

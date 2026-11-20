@@ -1,0 +1,44 @@
+{
+ "note": "Mapping for the synthetic table written by recflag.synth (two-level districts, twelve fields; text stored as hash and length, plus synthetic text for near_dup). Parameter values are illustrative; map your own columns in the same way.",
+ "source": "read_parquet('{data}/reports_synthetic.parquet')",
+ "where": null,
+ "columns": {
+  "uid": "report_id",
+  "day": "strptime(report_date, '%Y%m%d')::date",
+  "district": "province||' '||municipality",
+  "field": "field_code",
+  "text_hash": "text_hash",
+  "n_char": "text_len",
+  "lat": "lat",
+  "lon": "lon",
+  "text": "text"
+ },
+ "lat0": 1.0,
+ "coord_box": [
+  0.05,
+  1.95,
+  0.05,
+  1.95
+ ],
+ "region_key": {
+  "upper": false,
+  "null_values": [
+   ""
+  ],
+  "drop_replacement_char": true,
+  "rename_csv": "{data}/region_renames.csv",
+  "min_rows": 200
+ },
+ "flags": {
+  "radius": 25,
+  "extra_radii": [
+   0
+  ],
+  "field_condition": true,
+  "min_chars": 30,
+  "src_month_min_rows": 100,
+  "src_month_share": 0.3,
+  "gap_ratio": 0.2,
+  "gap_halfwindow": 14
+ }
+}

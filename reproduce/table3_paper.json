@@ -1,0 +1,6 @@
+{
+ "nyc":     {"rows_m": 22.3, "gap_days": 0, "null_district": 367133, "exact_over_25_pct": "86%"},
+ "chicago": {"rows_m": 7.1, "gap_days": 0, "null_district": 16394, "exact_over_25_pct": "88%", "recall_pct": "79%", "precision_lb_pct": "7%", "recall_all_pct": "29%"},
+ "sf":      {"rows_m": 4.2, "gap_days": 1, "null_district": 263477, "exact_over_25_pct": "19%", "recall_pct": "30%", "precision_lb_pct": "17%", "recall_all_pct": "22%"},
+ "boston":  {"rows_m": 1.9, "gap_days": 3, "null_district": 15353, "exact_over_25_pct": "63%", "recall_pct": "43%", "precision_lb_pct": "12%", "recall_all_pct": "26%"}
+}

@@ -1,0 +1,49 @@
+{
+ "note": "Chicago 311 (Socrata v6vf-nfxy). district = community_area; type = sr_type (information-only calls dropped); staff links = duplicate + parent_sr_number.",
+ "source": "read_csv('{data}/chicago/*.csv', header=true, all_varchar=true, union_by_name=true, ignore_errors=true)",
+ "where": "sr_type <> '311 INFORMATION ONLY CALL'",
+ "columns": {
+  "uid": "sr_number",
+  "day": "try_cast(substr(created_date,1,10) as date)",
+  "district": "community_area",
+  "field": "sr_type",
+  "lat": "try_cast(latitude as double)",
+  "lon": "try_cast(longitude as double)",
+  "staff_dup": "(lower(duplicate)='true')::int",
+  "staff_parent": "nullif(parent_sr_number,'')"
+ },
+ "lat0": 41.85,
+ "coord_box": [
+  40.35,
+  43.35,
+  -180,
+  180
+ ],
+ "region_key": {
+  "upper": true,
+  "null_values": [
+   "",
+   "UNSPECIFIED",
+   "N/A",
+   "NA",
+   "NONE",
+   "NULL",
+   "0"
+  ],
+  "drop_replacement_char": true,
+  "rename_csv": null,
+  "min_rows": 0
+ },
+ "flags": {
+  "radius": 25,
+  "extra_radii": [
+   0
+  ],
+  "field_condition": true,
+  "min_chars": 30,
+  "src_month_min_rows": 100,
+  "src_month_share": 0.3,
+  "gap_ratio": 0.2,
+  "gap_halfwindow": 14
+ }
+}

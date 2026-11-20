@@ -1,0 +1,47 @@
+{
+ "note": "NYC 311 (Socrata 76ig-c548 for 2019, erm2-nwe9 from 2020). district = incident_zip; type = complaint_type + descriptor; no text, no staff duplicate links.",
+ "source": "read_csv('{data}/nyc/*.csv', header=true, all_varchar=true, union_by_name=true, ignore_errors=true)",
+ "where": null,
+ "columns": {
+  "uid": "cast(unique_key as varchar)",
+  "day": "try_cast(substr(created_date,1,10) as date)",
+  "district": "incident_zip",
+  "field": "complaint_type||' / '||coalesce(descriptor,'')",
+  "lat": "try_cast(latitude as double)",
+  "lon": "try_cast(longitude as double)"
+ },
+ "lat0": 40.7,
+ "coord_box": [
+  39.2,
+  42.2,
+  -180,
+  180
+ ],
+ "region_key": {
+  "upper": true,
+  "null_values": [
+   "",
+   "UNSPECIFIED",
+   "N/A",
+   "NA",
+   "NONE",
+   "NULL",
+   "0"
+  ],
+  "drop_replacement_char": true,
+  "rename_csv": null,
+  "min_rows": 0
+ },
+ "flags": {
+  "radius": 25,
+  "extra_radii": [
+   0
+  ],
+  "field_condition": true,
+  "min_chars": 30,
+  "src_month_min_rows": 100,
+  "src_month_share": 0.3,
+  "gap_ratio": 0.2,
+  "gap_halfwindow": 14
+ }
+}

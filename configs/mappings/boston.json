@@ -1,0 +1,50 @@
+{
+ "note": "Boston 311 (data.boston.gov annual files 2019-2025) joined with reporter descriptions from the Boston Open311 API on the case id. district = neighborhood; type = type; staff links from closure_reason.",
+ "source": "(with b as (select case_enquiry_id uid, open_dt, neighborhood, type, latitude, longitude, closure_reason\n    from read_csv('{data}/boston/20*.csv', header=true, all_varchar=true, union_by_name=true, ignore_errors=true)\n    where open_dt >= '2019-01-01' and open_dt < '2026-01-01'),\n  o as (select distinct on (service_request_id) service_request_id uid, description\n    from read_json('{data}/boston_text/*.jsonl.gz', format='newline_delimited', ignore_errors=true))\n  select b.*, o.description from b left join o using(uid))",
+ "where": null,
+ "columns": {
+  "uid": "uid",
+  "day": "try_cast(substr(open_dt,1,10) as date)",
+  "district": "neighborhood",
+  "field": "type",
+  "text": "description",
+  "lat": "try_cast(latitude as double)",
+  "lon": "try_cast(longitude as double)",
+  "staff_dup": "(closure_reason ilike '%duplicate%')::int",
+  "staff_parent": "regexp_extract(closure_reason, '([0-9]{12})', 1)"
+ },
+ "lat0": 42.33,
+ "coord_box": [
+  40.83,
+  43.83,
+  -180,
+  180
+ ],
+ "region_key": {
+  "upper": true,
+  "null_values": [
+   "",
+   "UNSPECIFIED",
+   "N/A",
+   "NA",
+   "NONE",
+   "NULL",
+   "0"
+  ],
+  "drop_replacement_char": true,
+  "rename_csv": null,
+  "min_rows": 0
+ },
+ "flags": {
+  "radius": 25,
+  "extra_radii": [
+   0
+  ],
+  "field_condition": true,
+  "min_chars": 30,
+  "src_month_min_rows": 100,
+  "src_month_share": 0.3,
+  "gap_ratio": 0.2,
+  "gap_halfwindow": 14
+ }
+}
