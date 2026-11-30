@@ -1,12 +1,12 @@
 # RecFlag
 
-Code for **"RecFlag: Tracing How Record Processing Changes Alerts over Citizen Reports"**.
+Code for **"Same Reports, Different Alerts: Auditable National-Scale Citizen-Report Monitoring"** (IEEE ICDE 2027, Industry and Applications track).
 
-RecFlag stores record-processing choices as row-level flags, replays a weekly rolling-watch alert rule under every combination of folding flags, and traces an alert to the folded reports and the rules that folded them. This repository contains the code only. It contains no data.
+RecFlag stores record-processing choices as row-level flags, replays a weekly rolling-watch alert rule under every combination of folding flags, and traces an alert to the folded reports and the rules that folded them. This repository contains code and a few aggregate result tables (`docs/`). It contains no record-level data.
 
 ## Data statement
 
-* **Korean national records: not released.** The results on the Korean citizen-report records (Sections III and VI of the paper; Tables I–II and IV–VIII) cannot be reproduced from this repository. The records are not public and are not included here in any form: no rows, texts, text hashes, coordinates, district names, aggregates, audit samples or human judgements. To run the code end to end without real records, `recflag.synth` generates a random table (see below). The synthetic values do not describe any real place, district or report, and results on them say nothing about the paper's Korean results.
+* **Korean national records: not released.** The results on the Korean citizen-report records (Sections II–V of the paper) cannot be reproduced from this repository. The records are not public and are not included here: no rows, texts, text hashes, coordinates, district names, audit samples or judgements. The only Korean numbers here are the aggregate counts in `docs/` that the paper refers to. To run the code end to end without real records, `recflag.synth` generates a random table (see below). The synthetic values do not describe any real place, district or report, and results on them say nothing about the paper's Korean results.
 * **US 311 data: public, downloaded by you.** `fetch/fetch_us311.py` downloads the four cities' data from their open-data portals (URLs below). The data remain under each city's terms of use and are not redistributed here.
 
 ## What this repository contains
@@ -14,13 +14,16 @@ RecFlag stores record-processing choices as row-level flags, replays a weekly ro
 | Paper element | Module |
 |---|---|
 | Field mapping from any source table to the common schema | `recflag/schema.py`, `configs/mappings/*.json` |
-| Flags (Section IV-A): `region_key`, `text_dup`, `near_dup` (MinHash), `src_month`, `burst_r`, `gap_day` | `recflag/flags.py`, `recflag/minhash.py` |
-| Alert replay, `rolling_watch_v1` rule | `recflag/replay.py` |
-| Flag-combination cube, check of all eight configurations against direct recomputation, configuration space: R(e), d(e, S0), non-monotone alerts (Section IV-B) | `recflag/configs.py` |
-| Alert trace query and its latency | `recflag/trace.py` |
-| Placebos: thinning, coordinate swap, concentrated | `recflag/placebos.py` |
-| Injection harness | `recflag/inject.py` |
-| Porting to public 311 data, Table III | `scripts/run_us.sh`, `recflag/staff_check.py`, `recflag/table3.py` |
+| Processing rules and flags (Sections II-B, IV-A): `region_key`, `text_dup`, `near_dup` (MinHash), `src_month`, `burst_r`, `gap_day` | `recflag/flags.py`, `recflag/minhash.py` |
+| Alert replay, `rolling_watch_v1` rule (Section II-B) | `recflag/replay.py` |
+| Flag-combination cube, check of all eight configurations against direct recomputation, R(e), d(e, S0), non-monotone alerts (Sections III-C, IV-A) | `recflag/configs.py` |
+| Algorithm 1, exact configuration-space audit of one candidate, and plain enumeration (Section IV-B) | `recflag/classes.py` |
+| Full proof of Proposition 2 (Section IV-B) | `docs/proof_prop2.md` |
+| Alert trace query and its latency (Sections IV-A, V-B) | `recflag/trace.py` |
+| Placebos: thinning, coordinate swap, concentrated (Section III-B) | `recflag/placebos.py` |
+| Alert-rule settings and robust alert rules (Section III-B) | `docs/alert_rule_robustness.md` |
+| Injection harness and all conditions (Section V-C) | `recflag/inject.py`, `docs/injection_conditions.md` |
+| Staff duplicate marks on public 311 data (Section V-C) and porting checks | `scripts/run_us.sh`, `recflag/staff_check.py`, `recflag/table3.py` |
 | Synthetic data | `recflag/synth.py`, `configs/mappings/synthetic.json` |
 
 The paper's other analyses on the Korean records need data that are not released and are not included.
@@ -35,7 +38,9 @@ Python 3.10+ and `pip install -r requirements.txt` (DuckDB, NumPy, pandas, PyArr
 scripts/run_synthetic.sh work/synthetic
 ```
 
-This generates about 230,000 synthetic reports (24 districts, 12 fields, three years) with planted artefacts: text floods, near-duplicate floods, same-place bursts, a single-source month, genuine increases, gap days, a renamed province, garbled and mis-entered districts. It then runs every step below and finishes with `tests/check_synthetic.py`, which checks that the planted artefacts are flagged, that all eight configurations from the cube equal direct recomputation, and that every step wrote its output. It takes about five minutes.
+`python -m recflag.classes --selftest 3000` checks Algorithm 1 against plain enumeration on random windows (a few seconds).
+
+The synthetic run generates about 230,000 synthetic reports (24 districts, 12 fields, three years) with planted artefacts: text floods, near-duplicate floods, same-place bursts, a single-source month, genuine increases, gap days, a renamed province, garbled and mis-entered districts. It then runs every step below and finishes with `tests/check_synthetic.py`, which checks that the planted artefacts are flagged, that all eight configurations from the cube equal direct recomputation, and that every step wrote its output. It takes about five minutes.
 
 ## Running on your own table
 
@@ -57,9 +62,9 @@ python -m recflag.inject   RUN_DIR --sites 200
 
 Every path is an argument. Outputs (Parquet and JSON) go to `RUN_DIR`.
 
-## US 311 data and Table III
+## US 311 data
 
-Download (files are skipped if present; the years are those of Table III):
+Download (files are skipped if present):
 
 ```bash
 python fetch/fetch_us311.py nyc         data 2019 2025   # Socrata 76ig-c548 (2019) and erm2-nwe9 (2020-)
@@ -77,22 +82,22 @@ Portals:
 `https://311.boston.gov/open311/v2/requests.json`.
 Portal schemas and dataset identifiers change over time. Only the mappings in `configs/mappings/` are city-specific.
 
-Run and compare with the paper:
+Run the porting check:
 
 ```bash
 for c in nyc chicago sf boston; do scripts/run_us.sh $c data out; done
-python -m recflag.table3 out --expected reproduce/table3_paper.json
+python -m recflag.table3 out --expected reproduce/us_port_check.json
 ```
 
-On data downloaded between August and November 2026, rows, gap days, recall, precision lower bound, recall over all staff duplicates, rows without a district and the exact-coordinate share of `burst_25` all equal the paper's values. Build seconds depend on the machine. Later downloads may differ as the portals revise their data. Numbers from US cities are a check that the method runs as described. They do not reproduce the Korean results.
+`reproduce/us_port_check.json` holds the values of our runs on data downloaded between August and November 2026 (rows, gap days, staff-duplicate recall and precision lower bound, rows without a district, exact-coordinate share of `burst_25`). Build seconds depend on the machine. Later downloads may differ as the portals revise their data. Numbers from US cities are a check that the method runs as described. They do not reproduce the Korean results.
 
 ## Definitions
 
 * Alert rule (`rolling_watch_v1`): for each district (all reports, or one field) and each Sunday, the count of the last seven days is compared with the twelve preceding seven-day counts. The rule alerts if the count is at least 5 and either z ≥ 2 or the ratio to the baseline mean is at least 2. It also alerts if the baseline mean is below 0.5 and the count is at least 3.
 * Alert key: district, slice, Sunday, rule version, label version.
 * Configuration: the set of folding flags applied among `text_dup` (T), `near_dup` beyond exact duplicates (N) and `burst` (B). Flags are computed once, in a fixed order. A configuration only selects which flags to fold.
-* Retention R(e): share of the eight configurations under which alert e is raised. It is a share of this predefined configuration space, not a probability or a measure of accuracy.
-* Minimum configuration changes d(e, S0): the fewest rules to switch, starting from configuration S0, to flip the decision on alert e.
+* R(e): share of the configurations under which alert e is raised (the eight of T, N and B in `recflag.configs`; all 2^m of the relevant rules in `recflag.classes`). It is a share of this predefined configuration space, not a probability or a measure of accuracy.
+* d(e, S0): the minimum number of rule switches, starting from configuration S0, needed to change the decision on alert e. The default S0 folds nothing.
 * Non-monotone alert: off under some configuration S and on again under a superset of S.
 
 ## Limitations

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Porting check on public US 311 data (Table III of the paper):
+# Porting check on public US 311 data:
 #   scripts/run_us.sh <city> <data_dir> <out_dir> [python]      city: nyc | chicago | sf | boston
 # data_dir holds what fetch/fetch_us311.py downloaded (<data_dir>/<city>/..., and boston_text/ for Boston).
 set -e

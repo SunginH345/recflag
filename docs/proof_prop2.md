@@ -1,0 +1,13 @@
+# Proposition 2: full proof
+
+The paper (Section IV-B) gives a one-sentence sketch; this is the full proof. The implementation is `recflag/classes.py` (`class_table`), and `python -m recflag.classes --selftest 3000` checks it against plain enumeration on random windows.
+
+Setting. Candidate $e$ has relevant rules $r_1,\dots,r_{m_e}$ in a fixed order, default configuration $S_0$, and for each rule $r$ the set $H_r$ of combinations present in the window that $r$ removes. For a configuration $S$ let $U(S)=\bigcup_{r\in S}H_r$.
+
+Claim. Let $\mathcal{T}_j$ map each union $U$ of a subset of $\{r_1,\dots,r_j\}$ to the pair $(n,\delta)$, where $n$ is the number of such subsets with union $U$ and $\delta$ is the fewest switches from $S_0$ restricted to $\{r_1,\dots,r_j\}$ among them. Then $\mathcal{T}_j$ follows from $\mathcal{T}_{j-1}$ alone, and $\mathcal{T}_{m_e}$ gives, for every class (union), its size and its fewest switches $\min |S\triangle S_0|$ exactly.
+
+Proof (induction on $j$). $\mathcal{T}_0=\{\varnothing\mapsto(1,0)\}$. Every subset $S_j\subseteq\{r_1,\dots,r_j\}$ is $S_{j-1}$ or $S_{j-1}\cup\{r_j\}$ for a unique $S_{j-1}\subseteq\{r_1,\dots,r_{j-1}\}$. If $r_j$ is omitted, the union stays $U'=U(S_{j-1})$ and the switch count on the first $j$ rules is the count on the first $j-1$ plus $[r_j\in S_0]$. If $r_j$ is added, the union becomes $U'\cup H_{r_j}$ and the count grows by $[r_j\notin S_0]$. In both cases the new union and the increment depend only on $U'$ and on the choice for $r_j$, not on which $S_{j-1}$ reached $U'$. Hence, for each new union $U$, the subsets reaching $U$ are partitioned by the union $U'$ they came from and by the choice for $r_j$; their number is the sum of $n(U')$ over these parts, and their fewest switches is the minimum over the parts of $\delta(U')$ plus the increment. Since the increment is the same for all subsets within a part, the minimum within a part is attained by the subsets that attain $\delta(U')$, so storing only $\delta(U')$ per union loses nothing. This is exactly the update of Algorithm 1 (MERGE adds $n$ and keeps the smaller $\delta$). After $j=m_e$ every relevant rule has been decided, the restricted switch count equals $|S\triangle S_0|$ on the relevant rules, and irrelevant rules do not change the decision, so a minimising configuration keeps them as in $S_0$. $\square$
+
+Then $d(e,S_0)=\min\{\delta(U): y(U)\neq y(U(S_0))\}$ and $R(e)=2^{-m_e}\sum_{U:y(U)=1} n(U)$.
+
+On the Korean records the same procedure gave the same $R(e)$ and $d(e,S_0)$ as plain enumeration for all 483,600 candidates with 15 rules (Section V-A of the paper).

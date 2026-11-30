@@ -1,6 +1,6 @@
-"""Table III of the paper (porting to public 311 data) from runs of schema -> flags -> staff_check.
+"""Porting check on public 311 data (rows, gap days, staff-duplicate recall and precision) from runs of schema -> flags -> staff_check.
 
-    python -m recflag.table3 OUT_DIR [--expected reproduce/table3_paper.json]
+    python -m recflag.table3 OUT_DIR [--expected reproduce/us_port_check.json]
 
 OUT_DIR holds one run directory per city (nyc, chicago, sf, boston). Prints and writes
 OUT_DIR/table3.json; with --expected, compares the data-determined columns with the paper's values
