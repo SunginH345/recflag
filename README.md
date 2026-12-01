@@ -1,6 +1,6 @@
 # RecFlag
 
-Code for **"Same Reports, Different Alerts: Auditable National-Scale Citizen-Report Monitoring"** (IEEE ICDE 2027, Industry and Applications track).
+Code for **"Same Reports, Different Alerts: RecFlag for Auditable Citizen-Report Monitoring"** (IEEE ICDE 2027, Industry and Applications track).
 
 RecFlag stores record-processing choices as row-level flags, replays a weekly rolling-watch alert rule under every combination of folding flags, and traces an alert to the folded reports and the rules that folded them. This repository contains code and a few aggregate result tables (`docs/`). It contains no record-level data.
 
